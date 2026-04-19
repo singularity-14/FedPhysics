@@ -1,0 +1,54 @@
+# FedPhysics — Federated Learning Config
+
+# --- Data ---
+data:
+  n_samples: 150000          # Total synthetic events generated
+  n_features: 28             # Physics observable features (matches UCI HIGGS schema)
+  n_clients: 3               # Simulated detector facilities
+  test_split: 0.2            # Fraction held out for global evaluation
+  val_split: 0.1             # Per-client validation split
+  random_seed: 42
+  # Non-IID distribution: signal fractions per client
+  # Reflects different detector acceptances (η coverage, trigger efficiencies)
+  client_signal_fractions:
+    - 0.45    # ATLAS  — slightly signal-lean due to high-η acceptance
+    - 0.35    # CMS    — more balanced barrel coverage
+    - 0.25    # LHCb   — forward-only, lower signal efficiency
+  batch_size: 256
+
+# --- Model ---
+model:
+  input_dim: 28
+  hidden_dims: [256, 128, 64, 32]
+  dropout: 0.3
+  use_batch_norm: true
+
+# --- Federated Learning ---
+federated:
+  num_rounds: 20
+  fraction_fit: 1.0          # All clients participate each round
+  fraction_evaluate: 1.0
+  min_fit_clients: 3
+  min_evaluate_clients: 3
+  min_available_clients: 3
+
+# --- Local Training (per client per round) ---
+training:
+  local_epochs: 5
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  lr_scheduler: cosine       # cosine | step | none
+  optimizer: adam
+
+# --- Centralized Baseline ---
+centralized:
+  epochs: 100
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+
+# --- Output ---
+output:
+  results_dir: results
+  model_save_path: results/global_model.pt
+  metrics_save_path: results/metrics.json
+  plots_dir: results/plots
