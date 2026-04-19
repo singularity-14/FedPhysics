@@ -28,4 +28,4 @@ COPY results/global_model.pt /app/results/global_model.pt
 EXPOSE 8000
 
 # Run the FastAPI server using Uvicorn
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--app-dir", "api", "--host", "0.0.0.0", "--port", "8000"]

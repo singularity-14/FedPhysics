@@ -12,15 +12,10 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import matplotlib
-matplotlib.use("Agg")  # Non-interactive backend (safe for headless runs)
-
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 import numpy as np
-import seaborn as sns
 import yaml
-from sklearn.metrics import confusion_matrix, roc_curve, auc
+# Delay heavy plotting/ML imports to function scope for API performance
+# matplotlib, seaborn, sklearn are NOT needed for inference config loading.
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +51,7 @@ PLOT_STYLE = {
 
 def apply_cern_style() -> None:
     """Apply a dark CERN-inspired matplotlib style."""
+    import matplotlib.pyplot as plt
     plt.rcParams.update(PLOT_STYLE)
     plt.rcParams["axes.spines.top"] = False
     plt.rcParams["axes.spines.right"] = False
@@ -110,6 +106,7 @@ def plot_training_curves(
     Shows global test accuracy and AUC-ROC across federated rounds,
     with the centralized baseline drawn as a horizontal reference line.
     """
+    import matplotlib.pyplot as plt
     apply_cern_style()
     os.makedirs(save_dir, exist_ok=True)
 
@@ -186,6 +183,7 @@ def plot_client_metrics(
     Plot per-client validation accuracy across federated rounds.
     Each detector facility (ATLAS, CMS, LHCb) is shown separately.
     """
+    import matplotlib.pyplot as plt
     apply_cern_style()
     os.makedirs(save_dir, exist_ok=True)
 
@@ -245,6 +243,8 @@ def plot_roc_curves(
     model_outputs : dict
         Keys: detector names + "Global". Values: dicts with 'y_true', 'y_score'.
     """
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import roc_curve, auc
     apply_cern_style()
     os.makedirs(save_dir, exist_ok=True)
 
@@ -283,6 +283,9 @@ def plot_confusion_matrix(
     title: str = "Global Model - Confusion Matrix",
 ) -> None:
     """Plot normalized confusion matrix for the final global model."""
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    from sklearn.metrics import confusion_matrix
     apply_cern_style()
     os.makedirs(save_dir, exist_ok=True)
 
@@ -316,6 +319,7 @@ def plot_feature_distributions(
     n_features_to_plot: int = 8,
 ) -> None:
     """Plot distributions of key physics features for signal vs background."""
+    import matplotlib.pyplot as plt
     apply_cern_style()
     os.makedirs(save_dir, exist_ok=True)
 

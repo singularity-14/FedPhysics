@@ -260,14 +260,25 @@ docker run -p 8000:8000 fedphysics-api
 ```
 
 ### Orchestration (Kubernetes/Minikube)
-Standard Kubernetes manifests (`k8s/deployment.yaml` and `k8s/service.yaml`) are provided to horizontally scale the model inferences across 3 Pods behind a LoadBalancer.
+Standard Kubernetes manifests (`k8s/deployment.yaml` and `k8s/service.yaml`) are provided to horizontally scale the model inferences across 3 Pods behind a LoadBalancer. The deployment includes optimized health probes and resource limits (2Gi RAM) to ensure stable PyTorch cold-starts on CPU nodes.
+
 ```bash
-# Deploy to local cluster
+# 1. Build image directly into Minikube registry
+minikube image build -t fedphysics-api:latest .
+
+# 2. Deploy to local cluster
 kubectl apply -f k8s/
 
-# Port-forward service for local access
-kubectl port-forward service/fedphysics-service 8000:80
+# 3. Access the API
+minikube service fedphysics-service --url
 ```
+
+---
+
+## Technical optimizations for Production
+- **Lean Package Indexing**: Refactored `fedphysics.utils` to use local imports, allowing the inference container to run without heavy visualization dependencies (Matplotlib/Seaborn), reducing startup latency and container surface area.
+- **Warm-up Probes**: Configured Kubernetes `readinessProbe` and `livenessProbe` with custom delays to account for the model loading time (~400KB weights + Torch runtime initialization).
+- **Horizontal Scaling**: Validated 3-replica load balancing with 100% READY status on Minikube.
 
 ---
 
