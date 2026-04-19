@@ -175,7 +175,7 @@ def plot_training_curves(
     plt.savefig(out_path, dpi=150, bbox_inches="tight",
                 facecolor=PLOT_STYLE["figure.facecolor"])
     plt.close()
-    logger.info("Saved training curves → %s", out_path)
+    logger.info("Saved training curves -> %s", out_path)
 
 
 def plot_client_metrics(
@@ -230,7 +230,7 @@ def plot_client_metrics(
     plt.savefig(out_path, dpi=150, bbox_inches="tight",
                 facecolor=PLOT_STYLE["figure.facecolor"])
     plt.close()
-    logger.info("Saved client accuracy plot → %s", out_path)
+    logger.info("Saved client accuracy plot -> %s", out_path)
 
 
 def plot_roc_curves(
@@ -273,7 +273,7 @@ def plot_roc_curves(
     plt.savefig(out_path, dpi=150, bbox_inches="tight",
                 facecolor=PLOT_STYLE["figure.facecolor"])
     plt.close()
-    logger.info("Saved ROC curves → %s", out_path)
+    logger.info("Saved ROC curves -> %s", out_path)
 
 
 def plot_confusion_matrix(
@@ -287,7 +287,7 @@ def plot_confusion_matrix(
     os.makedirs(save_dir, exist_ok=True)
 
     cm = confusion_matrix(y_true, y_pred, normalize="true")
-    labels = ["Background (QCD)", "Signal (H→WW)"]
+    labels = ["Background (QCD)", "Signal (H->WW)"]
 
     fig, ax = plt.subplots(figsize=(7, 6))
     sns.heatmap(
@@ -305,7 +305,7 @@ def plot_confusion_matrix(
     plt.savefig(out_path, dpi=150, bbox_inches="tight",
                 facecolor=PLOT_STYLE["figure.facecolor"])
     plt.close()
-    logger.info("Saved confusion matrix → %s", out_path)
+    logger.info("Saved confusion matrix -> %s", out_path)
 
 
 def plot_feature_distributions(
@@ -325,7 +325,7 @@ def plot_feature_distributions(
 
     fig, axes = plt.subplots(nrows, ncols, figsize=(16, nrows * 3.5))
     fig.suptitle(
-        "Physics Feature Distributions: Signal (H→WW) vs Background (QCD)",
+        "Physics Feature Distributions: Signal (H->WW) vs Background (QCD)",
         fontsize=14, fontweight="bold",
     )
     axes = axes.flatten()
@@ -333,7 +333,7 @@ def plot_feature_distributions(
     for i in range(n):
         ax = axes[i]
         ax.hist(X_sig[:, i], bins=50, density=True, alpha=0.7,
-                color=PALETTE["Federated"], label="Signal (H→WW)", histtype="stepfilled")
+                color=PALETTE["Federated"], label="Signal (H->WW)", histtype="stepfilled")
         ax.hist(X_bkg[:, i], bins=50, density=True, alpha=0.5,
                 color=PALETTE["CMS"], label="Background (QCD)", histtype="step", linewidth=2.0)
         ax.set_title(feature_names[i], fontsize=9)
@@ -351,4 +351,4 @@ def plot_feature_distributions(
     plt.savefig(out_path, dpi=150, bbox_inches="tight",
                 facecolor=PLOT_STYLE["figure.facecolor"])
     plt.close()
-    logger.info("Saved feature distributions → %s", out_path)
+    logger.info("Saved feature distributions -> %s", out_path)

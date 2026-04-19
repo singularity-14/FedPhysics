@@ -187,7 +187,7 @@ class PhysicsClient(fl.client.NumPyClient):
         self, parameters: List[np.ndarray], config: Dict
     ) -> Tuple[List[np.ndarray], int, Dict]:
         """
-        Receive global model weights → run local training → return updated weights.
+        Receive global model weights -> run local training -> return updated weights.
 
         Parameters
         ----------
@@ -249,7 +249,7 @@ class PhysicsClient(fl.client.NumPyClient):
         self, parameters: List[np.ndarray], config: Dict
     ) -> Tuple[float, int, Dict]:
         """
-        Receive global model weights → evaluate on local validation set.
+        Receive global model weights -> evaluate on local validation set.
 
         Returns
         -------
@@ -294,7 +294,7 @@ def make_client_fn(
     """
     Returns a Flower-compatible client_fn suitable for fl.simulation.
 
-    The returned function maps client_id string → PhysicsClient.
+    The returned function maps client_id string -> PhysicsClient.
     """
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

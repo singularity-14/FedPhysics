@@ -12,7 +12,7 @@ The architecture is inspired by the DNN baseline from the UCI HIGGS paper
   Input (28 features)
       │
   ┌───▼───────────────┐
-  │  Feature Embedding │   Linear(28 → hidden[0]) + BN + ReLU + Dropout
+  │  Feature Embedding │   Linear(28 -> hidden[0]) + BN + ReLU + Dropout
   └───────────────────┘
       │
   ┌───▼───────────────┐
@@ -20,7 +20,7 @@ The architecture is inspired by the DNN baseline from the UCI HIGGS paper
   └───────────────────┘
       │
   ┌───▼───────────────┐
-  │  Output Head       │   Linear(hidden[-1] → 2) - raw logits
+  │  Output Head       │   Linear(hidden[-1] -> 2) - raw logits
   └───────────────────┘
 
 Residual connections allow gradients to flow cleanly even in deeper
@@ -50,7 +50,7 @@ class ResidualBlock(nn.Module):
     Fully-connected residual block with BatchNorm and Dropout.
 
     Structure:
-        x → BN → Linear → BN → ReLU → Dropout → (+x if dims match)
+        x -> BN -> Linear -> BN -> ReLU -> Dropout -> (+x if dims match)
     """
 
     def __init__(self, in_dim: int, out_dim: int, dropout: float = 0.3):

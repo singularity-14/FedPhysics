@@ -13,7 +13,7 @@ inspectable for interview/code-review purposes.
 
 Algorithm (per round):
   1. Broadcast global weights to all K clients
-  2. Each client k: LocalSGD(w_global, D_k) → return Δw_k
+  2. Each client k: LocalSGD(w_global, D_k) -> return Δw_k
   3. Server: w_global ← Σ_k (n_k/n) · Δw_k  (weighted FedAvg)
   4. Evaluate global model on held-out test set
 
@@ -216,7 +216,7 @@ def main() -> None:
         history["eval_metrics"].append({"round": round_num, "clients": round_eval_metrics})
 
         logger.info(
-            "  ▶ [GLOBAL] loss=%.4f | acc=%.2f%% | AUC=%.4f",
+            "  > [GLOBAL] loss=%.4f | acc=%.2f%% | AUC=%.4f",
             global_metrics["loss"],
             global_metrics["accuracy"] * 100,
             global_metrics["auc_roc"],
@@ -238,12 +238,12 @@ def main() -> None:
     metrics_path = cfg["output"]["metrics_save_path"]
     with open(metrics_path, "w") as f:
         json.dump(history, f, indent=2)
-    logger.info("  Metrics → %s", metrics_path)
+    logger.info("  Metrics -> %s", metrics_path)
 
     # Save global model
     model_path = cfg["output"]["model_save_path"]
     torch.save(global_model.state_dict(), model_path)
-    logger.info("  Global model → %s", model_path)
+    logger.info("  Global model -> %s", model_path)
 
     # Plots
     try:
@@ -253,7 +253,7 @@ def main() -> None:
             save_dir=plots_dir,
         )
         plot_client_metrics(metrics_path=metrics_path, save_dir=plots_dir)
-        logger.info("  Plots → %s/", plots_dir)
+        logger.info("  Plots -> %s/", plots_dir)
     except Exception as e:
         logger.warning("Plot generation error: %s", e)
 

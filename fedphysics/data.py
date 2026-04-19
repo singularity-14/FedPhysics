@@ -6,7 +6,7 @@ Synthetic particle physics data generation and federated partitioning.
 Physics Background
 ------------------
 The UCI HIGGS benchmark dataset [1] consists of kinematic features from
-Monte Carlo simulations of H→WW events (signal) and QCD multijet processes
+Monte Carlo simulations of H->WW events (signal) and QCD multijet processes
 (background). Features include low-level detector observables (pT, η, φ of
 leptons and b-jets) and high-level derived features (invariant masses, MT2).
 
@@ -79,7 +79,7 @@ assert len(FEATURE_NAMES) == 28, "Expected 28 physics features"
 
 def _generate_signal_events(n: int, rng: np.random.Generator) -> np.ndarray:
     """
-    Generate Higgs signal events (H→WW→lνlν).
+    Generate Higgs signal events (H->WW->lνlν).
 
     Signal events tend to have:
       - Higher lepton pT from W decay products
@@ -89,31 +89,31 @@ def _generate_signal_events(n: int, rng: np.random.Generator) -> np.ndarray:
     X = np.zeros((n, 28))
 
     # Lepton kinematics (harder pT spectrum from W decay)
-    X[:, 0] = rng.exponential(scale=60.0, size=n) + 20.0      # lepton_pT [GeV]
+    X[:, 0] = rng.exponential(scale=50.0, size=n) + 18.0      # lepton_pT [GeV]
     X[:, 1] = rng.uniform(-2.5, 2.5, size=n)                  # lepton_eta
     X[:, 2] = rng.uniform(-np.pi, np.pi, size=n)              # lepton_phi
 
     # Missing energy (large from 2 neutrinos)
-    X[:, 3] = rng.exponential(scale=50.0, size=n) + 30.0      # MET [GeV]
+    X[:, 3] = rng.exponential(scale=42.0, size=n) + 20.0      # MET [GeV]
     X[:, 4] = rng.uniform(-np.pi, np.pi, size=n)              # MET_phi
 
     # 4 jets with b-tagging
     for j in range(4):
         base = 6 + j * 5
-        X[:, base]     = rng.exponential(scale=40.0, size=n) + 15.0  # jet_pT
+        X[:, base]     = rng.exponential(scale=36.0, size=n) + 14.0  # jet_pT
         X[:, base + 1] = rng.uniform(-2.5, 2.5, size=n)              # jet_eta
         X[:, base + 2] = rng.uniform(-np.pi, np.pi, size=n)          # jet_phi
         # b-tag = 1 (b-jet) with higher probability for signal (2 b-jets expected)
-        X[:, base + 3] = rng.binomial(1, 0.65 if j < 2 else 0.15, size=n).astype(float)
+        X[:, base + 3] = rng.binomial(1, 0.55 if j < 2 else 0.15, size=n).astype(float)
 
     # High-level invariant masses - signal has peaks near physical masses
-    X[:, 21] = rng.normal(loc=120.0, scale=25.0, size=n)   # m_jj  ≈ 80 GeV (W)
-    X[:, 22] = rng.normal(loc=175.0, scale=30.0, size=n)   # m_jjj ≈ mass(top)
-    X[:, 23] = rng.normal(loc=80.0,  scale=15.0, size=n)   # m_lv  ≈ m_W
-    X[:, 24] = rng.normal(loc=155.0, scale=35.0, size=n)   # m_jlv
-    X[:, 25] = rng.normal(loc=125.0, scale=20.0, size=n)   # m_bb  ≈ m_H
-    X[:, 26] = rng.normal(loc=200.0, scale=40.0, size=n)   # m_wbb
-    X[:, 27] = rng.normal(loc=280.0, scale=50.0, size=n)   # m_wwbb ≈ m_H+pair
+    X[:, 21] = rng.normal(loc=110.0, scale=35.0, size=n)   # m_jj
+    X[:, 22] = rng.normal(loc=160.0, scale=40.0, size=n)   # m_jjj
+    X[:, 23] = rng.normal(loc=75.0,  scale=25.0, size=n)   # m_lv
+    X[:, 24] = rng.normal(loc=140.0, scale=40.0, size=n)   # m_jlv
+    X[:, 25] = rng.normal(loc=115.0, scale=30.0, size=n)   # m_bb
+    X[:, 26] = rng.normal(loc=185.0, scale=50.0, size=n)   # m_wbb
+    X[:, 27] = rng.normal(loc=260.0, scale=60.0, size=n)   # m_wwbb
 
     return X
 
