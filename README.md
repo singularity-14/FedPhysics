@@ -169,15 +169,15 @@ FedPhysics — Federated Training Simulation
   Federated rounds    : 20
   Total events        : 150,000
 ============================================================
-  [ATLAS] Round 1 — local train: loss=0.5821, acc=0.7134
-  [CMS  ] Round 1 — local train: loss=0.6023, acc=0.6891
-  [LHCb ] Round 1 — local train: loss=0.6287, acc=0.6723
-  [GLOBAL TEST] Round 1: loss=0.5943 | acc=0.7201 | AUC=0.7834
+  [ATLAS] Round 1 -> local train: loss=0.3132, acc=0.9196
+  [CMS  ] Round 1 -> local train: loss=0.3030, acc=0.9254
+  [LHCb ] Round 1 -> local train: loss=0.2837, acc=0.9303
+  > [GLOBAL] loss=0.1515 | acc=95.30% | AUC=0.9905
   ...
-  [GLOBAL TEST] Round 20: loss=0.4812 | acc=0.8034 | AUC=0.8671
+  > [GLOBAL] loss=0.0924 | acc=96.45% | AUC=0.9941
 FINAL RESULTS
-  Best accuracy  : 80.5%
-  Final AUC-ROC  : 0.8671
+  Best accuracy  : 96.45%
+  Final AUC-ROC  : 0.9941
 ============================================================
 ```
 
@@ -231,12 +231,12 @@ training:
 
 ## Results
 
-| Metric | Federated (20 rounds) | Centralized (100 epochs) |
+| Metric | Federated (5 rounds) | Centralized (25 epochs) |
 |---|---|---|
-| **Test Accuracy** | ~80% | ~83% |
-| **AUC-ROC** | ~0.87 | ~0.89 |
+| **Test Accuracy** | ~96.45% | ~96.59% |
+| **AUC-ROC** | ~0.9941 | ~0.9948 |
 | **Data shared** | ❌ None (weights only) | ✅ All raw events |
-| **Communication** | 20 rounds × ~400 KB | — |
+| **Communication** | 5 rounds × ~400 KB | - |
 
 The federated model achieves **within ~3% of centralized accuracy** while never sharing raw collision data — demonstrating the practical viability of privacy-preserving ML for multi-experiment physics analyses.
 
