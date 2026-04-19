@@ -238,7 +238,36 @@ training:
 | **Data shared** | ❌ None (weights only) | ✅ All raw events |
 | **Communication** | 5 rounds × ~400 KB | - |
 
-The federated model achieves **within ~3% of centralized accuracy** while never sharing raw collision data — demonstrating the practical viability of privacy-preserving ML for multi-experiment physics analyses.
+The federated model achieves **within ~0.15% of centralized accuracy** while never sharing raw collision data — demonstrating the practical viability of privacy-preserving ML for multi-experiment physics analyses.
+
+---
+
+## 🚀 MLOps Production Pipeline (FastAPI, Docker, Kubernetes)
+
+To demonstrate production-readiness, this project includes a complete MLOps serving pipeline. The independently trained global federated model (`global_model.pt`) is wrapped in a high-performance **FastAPI** REST interface, containerized via **Docker**, and orchestrated with **Kubernetes (K8s)**.
+
+### Local Serving (FastAPI)
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+# Test Health: curl http://localhost:8000/health
+```
+
+### Containerization (Docker)
+A multi-stage runtime Dockerfile maps the API and model weights natively.
+```bash
+docker build -t fedphysics-api .
+docker run -p 8000:8000 fedphysics-api
+```
+
+### Orchestration (Kubernetes/Minikube)
+Standard Kubernetes manifests (`k8s/deployment.yaml` and `k8s/service.yaml`) are provided to horizontally scale the model inferences across 3 Pods behind a LoadBalancer.
+```bash
+# Deploy to local cluster
+kubectl apply -f k8s/
+
+# Port-forward service for local access
+kubectl port-forward service/fedphysics-service 8000:80
+```
 
 ---
 

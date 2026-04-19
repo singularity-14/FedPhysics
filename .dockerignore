@@ -1,0 +1,43 @@
+# Git and IDE
+.git
+.gitignore
+.vscode
+.idea
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+.venv/
+env/
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+notebooks/
+
+# Logs and Artifacts
+*.log
+scratch_*.py
+
+# We want to INCLUDE the results/global_model.pt but EXCLUDE large plots/metrics
+results/plots/
+results/*_metrics.json
+results/centralized_*.pt

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fedphysics-api
+  labels:
+    app: fedphysics-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fedphysics-api
+  template:
+    metadata:
+      labels:
+        app: fedphysics-api
+    spec:
+      containers:
+      - name: fedphysics-api
+        image: fedphysics-api:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 30
