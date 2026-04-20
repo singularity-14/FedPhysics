@@ -135,12 +135,18 @@ def main() -> None:
     # -----------------------------------------------------------------------
     # 3. Feature distributions (always available)
     # -----------------------------------------------------------------------
-    from fedphysics.data import _generate_signal_events, _generate_background_events
+    import pandas as pd
     import numpy as np
+    from fedphysics.data import download_higgs_data
 
-    rng = np.random.default_rng(42)
-    X_sig = _generate_signal_events(5000, rng)
-    X_bkg = _generate_background_events(5000, rng)
+    filepath = download_higgs_data()
+    df = pd.read_csv(filepath, header=None, nrows=50000)
+    y_all = df.iloc[:, 0].values.astype(np.int64)
+    X_all = df.iloc[:, 1:].values.astype(np.float32)
+
+    X_sig = X_all[y_all == 1][:5000]
+    X_bkg = X_all[y_all == 0][:5000]
+    
     plot_feature_distributions(X_sig, X_bkg, FEATURE_NAMES, save_dir=plots_dir)
     logger.info("  ✓ Feature distributions generated")
 

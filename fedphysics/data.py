@@ -1,18 +1,15 @@
 """
 fedphysics/data.py
 ==================
-Synthetic particle physics data generation and federated partitioning.
+Real particle physics data loading and federated partitioning.
 
 Physics Background
 ------------------
-The UCI HIGGS benchmark dataset [1] consists of kinematic features from
-Monte Carlo simulations of H->WW events (signal) and QCD multijet processes
-(background). Features include low-level detector observables (pT, η, φ of
-leptons and b-jets) and high-level derived features (invariant masses, MT2).
+The dataset used is the UCI HIGGS benchmark dataset [1], which consists of kinematic features from
+Monte Carlo simulations of H->WW events (signal) and QCD multijet processes (background).
 
-This module reproduces the statistical structure of those 28 features and
-partitions data across 3 simulated detector facilities with non-IID
-signal/background ratios, reflecting realistic differences in:
+This module downloads the real dataset and partitions it across 3 simulated detector facilities
+with non-IID signal/background ratios, reflecting realistic differences in:
   - ATLAS:  Wide η acceptance (|η| < 2.5 for tracking), higher signal fraction
   - CMS:    Balanced barrel/endcap, moderate signal fraction
   - LHCb:   Forward-only (2 < η < 5), lowest signal efficiency
@@ -74,137 +71,23 @@ assert len(FEATURE_NAMES) == 28, "Expected 28 physics features"
 
 
 # ---------------------------------------------------------------------------
-# Synthetic data generation
+# Real dataset loading
 # ---------------------------------------------------------------------------
 
-def _generate_signal_events(n: int, rng: np.random.Generator) -> np.ndarray:
-    """
-    Generate Higgs signal events (H->WW->lνlν).
+import os
+import urllib.request
+import pandas as pd
 
-    Signal events tend to have:
-      - Higher lepton pT from W decay products
-      - Larger missing energy from neutrinos
-      - Characteristic invariant mass peaks near m_W and m_H
-    """
-    X = np.zeros((n, 28))
-
-    # Lepton kinematics (harder pT spectrum from W decay)
-    X[:, 0] = rng.exponential(scale=50.0, size=n) + 18.0      # lepton_pT [GeV]
-    X[:, 1] = rng.uniform(-2.5, 2.5, size=n)                  # lepton_eta
-    X[:, 2] = rng.uniform(-np.pi, np.pi, size=n)              # lepton_phi
-
-    # Missing energy (large from 2 neutrinos)
-    X[:, 3] = rng.exponential(scale=42.0, size=n) + 20.0      # MET [GeV]
-    X[:, 4] = rng.uniform(-np.pi, np.pi, size=n)              # MET_phi
-
-    # 4 jets with b-tagging
-    for j in range(4):
-        base = 6 + j * 5
-        X[:, base]     = rng.exponential(scale=36.0, size=n) + 14.0  # jet_pT
-        X[:, base + 1] = rng.uniform(-2.5, 2.5, size=n)              # jet_eta
-        X[:, base + 2] = rng.uniform(-np.pi, np.pi, size=n)          # jet_phi
-        # b-tag = 1 (b-jet) with higher probability for signal (2 b-jets expected)
-        X[:, base + 3] = rng.binomial(1, 0.55 if j < 2 else 0.15, size=n).astype(float)
-
-    # High-level invariant masses - signal has peaks near physical masses
-    X[:, 21] = rng.normal(loc=110.0, scale=35.0, size=n)   # m_jj
-    X[:, 22] = rng.normal(loc=160.0, scale=40.0, size=n)   # m_jjj
-    X[:, 23] = rng.normal(loc=75.0,  scale=25.0, size=n)   # m_lv
-    X[:, 24] = rng.normal(loc=140.0, scale=40.0, size=n)   # m_jlv
-    X[:, 25] = rng.normal(loc=115.0, scale=30.0, size=n)   # m_bb
-    X[:, 26] = rng.normal(loc=185.0, scale=50.0, size=n)   # m_wbb
-    X[:, 27] = rng.normal(loc=260.0, scale=60.0, size=n)   # m_wwbb
-
-    return X
-
-
-def _generate_background_events(n: int, rng: np.random.Generator) -> np.ndarray:
-    """
-    Generate QCD multijet background events.
-
-    Background events tend to have:
-      - Softer lepton pT spectra
-      - Lower missing energy (no hard neutrinos)
-      - Less b-tagging
-      - Broader / featureless invariant mass distributions
-    """
-    X = np.zeros((n, 28))
-
-    # Lepton kinematics (softer spectrum)
-    X[:, 0] = rng.exponential(scale=30.0, size=n) + 10.0      # lepton_pT
-    X[:, 1] = rng.uniform(-2.5, 2.5, size=n)                  # lepton_eta
-    X[:, 2] = rng.uniform(-np.pi, np.pi, size=n)              # lepton_phi
-
-    # Lower missing energy
-    X[:, 3] = rng.exponential(scale=20.0, size=n) + 5.0       # MET
-    X[:, 4] = rng.uniform(-np.pi, np.pi, size=n)              # MET_phi
-
-    # 4 jets - lower pT, low b-tag rate
-    for j in range(4):
-        base = 6 + j * 5
-        X[:, base]     = rng.exponential(scale=25.0, size=n) + 10.0  # jet_pT
-        X[:, base + 1] = rng.uniform(-2.5, 2.5, size=n)              # jet_eta
-        X[:, base + 2] = rng.uniform(-np.pi, np.pi, size=n)          # jet_phi
-        X[:, base + 3] = rng.binomial(1, 0.12, size=n).astype(float) # b-tag (rare)
-
-    # High-level features - broad, featureless distributions
-    X[:, 21] = np.abs(rng.normal(loc=80.0,  scale=60.0, size=n))
-    X[:, 22] = np.abs(rng.normal(loc=140.0, scale=80.0, size=n))
-    X[:, 23] = np.abs(rng.normal(loc=50.0,  scale=40.0, size=n))
-    X[:, 24] = np.abs(rng.normal(loc=100.0, scale=70.0, size=n))
-    X[:, 25] = np.abs(rng.normal(loc=80.0,  scale=60.0, size=n))
-    X[:, 26] = np.abs(rng.normal(loc=140.0, scale=90.0, size=n))
-    X[:, 27] = np.abs(rng.normal(loc=200.0, scale=110.0, size=n))
-
-    return X
-
-
-def generate_physics_dataset(
-    n_samples: int = 150_000,
-    signal_fraction: float = 0.45,
-    random_seed: int = 42,
-) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Generate a synthetic particle physics dataset.
-
-    Parameters
-    ----------
-    n_samples : int
-        Total number of collision events.
-    signal_fraction : float
-        Fraction of events that are signal (Higgs). Default reflects
-        typical signal-to-background ratio at the LHC (~1:2 after cuts).
-    random_seed : int
-        NumPy RNG seed for reproducibility.
-
-    Returns
-    -------
-    X : np.ndarray, shape (n_samples, 28)
-        Feature matrix of physics observables.
-    y : np.ndarray, shape (n_samples,)
-        Binary labels: 1 = signal (Higgs), 0 = background (QCD).
-    """
-    rng = np.random.default_rng(random_seed)
-    n_signal = int(n_samples * signal_fraction)
-    n_background = n_samples - n_signal
-
-    logger.info(
-        "Generating %d physics events (signal=%d, background=%d)",
-        n_samples, n_signal, n_background,
-    )
-
-    X_sig = _generate_signal_events(n_signal, rng)
-    X_bkg = _generate_background_events(n_background, rng)
-
-    X = np.vstack([X_sig, X_bkg]).astype(np.float32)
-    y = np.concatenate([
-        np.ones(n_signal, dtype=np.int64),
-        np.zeros(n_background, dtype=np.int64),
-    ])
-
-    # Shuffle
-    idx = rng.permutation(n_samples)
-    return X[idx], y[idx]
+def download_higgs_data(data_dir: str = "data") -> str:
+    """Download the UCI HIGGS dataset if it doesn't exist locally."""
+    os.makedirs(data_dir, exist_ok=True)
+    filepath = os.path.join(data_dir, "HIGGS.csv.gz")
+    if not os.path.exists(filepath):
+        url = "https://archive.ics.uci.edu/ml/machine-learning-databases/00280/HIGGS.csv.gz"
+        logger.info("Downloading HIGGS dataset from %s (2.6GB, might take several minutes)...", url)
+        urllib.request.urlretrieve(url, filepath)
+        logger.info("Download complete.")
+    return filepath
 
 
 # ---------------------------------------------------------------------------
@@ -289,24 +172,71 @@ class PhysicsDataPartitioner:
         """Generate data, fit scaler on training portion, partition across clients."""
         logger.info("Building federated data partition (%d clients)...", self.n_clients)
 
+        filepath = download_higgs_data()
+
+        # We need a pool of data to draw our subsets from.
+        # Ensure we read enough data to satisfy all the fraction and subset requirements.
+        # Loading 4x the total samples should give plenty of signal/background combinations.
+        rows_to_read = self.n_samples * 4
+        logger.info("Loading %d rows from %s to build partitions...", rows_to_read, filepath)
+        
+        # Read a chunk of the dataset to memory
+        df = pd.read_csv(filepath, header=None, nrows=rows_to_read)
+        
+        # Column 0 is the label, 1-28 are features
+        y_all = df.iloc[:, 0].values.astype(np.int64)
+        X_all = df.iloc[:, 1:].values.astype(np.float32)
+
         rng = np.random.default_rng(self.random_seed)
+        
+        # Split into signal and background pools
+        idx_sig = np.where(y_all == 1)[0]
+        idx_bkg = np.where(y_all == 0)[0]
+        rng.shuffle(idx_sig)
+        rng.shuffle(idx_bkg)
+
+        X_sig, y_sig = X_all[idx_sig], y_all[idx_sig]
+        X_bkg, y_bkg = X_all[idx_bkg], y_all[idx_bkg]
+
+        ptr_sig, ptr_bkg = 0, 0
+
+        def get_subset(n: int, sf: float) -> Tuple[np.ndarray, np.ndarray]:
+            """Helper to extract an exactly sized and proportioned disjoint subset."""
+            nonlocal ptr_sig, ptr_bkg
+            n_sig = int(n * sf)
+            n_bkg = n - n_sig
+            if ptr_sig + n_sig > len(X_sig) or ptr_bkg + n_bkg > len(X_bkg):
+                raise ValueError(
+                    f"Not enough data loaded to satisfy split (need {n_sig} sig, {n_bkg} bkg. "
+                    f"Have {len(X_sig)-ptr_sig} sig, {len(X_bkg)-ptr_bkg} bkg left). Increase nrows."
+                )
+            
+            X_s = X_sig[ptr_sig : ptr_sig + n_sig]
+            y_s = y_sig[ptr_sig : ptr_sig + n_sig]
+            X_b = X_bkg[ptr_bkg : ptr_bkg + n_bkg]
+            y_b = y_bkg[ptr_bkg : ptr_bkg + n_bkg]
+            
+            ptr_sig += n_sig
+            ptr_bkg += n_bkg
+            
+            X_cmb = np.vstack([X_s, X_b])
+            y_cmb = np.concatenate([y_s, y_b])
+            
+            # Shuffle the combined subset
+            idx = rng.permutation(n)
+            return X_cmb[idx], y_cmb[idx]
 
         # --- Global test set (held out, not seen by any client) ---
-        X_global, y_global = generate_physics_dataset(
-            n_samples=int(self.n_samples * self.test_split),
-            signal_fraction=sum(self.client_signal_fractions) / len(self.client_signal_fractions),
-            random_seed=self.random_seed + 999,
-        )
+        test_n = int(self.n_samples * self.test_split)
+        test_sf = sum(self.client_signal_fractions) / len(self.client_signal_fractions)
+        X_global, y_global = get_subset(test_n, test_sf)
+
         n_per_client = (self.n_samples - len(X_global)) // self.n_clients
 
         # --- Per-client data ---
         client_Xs, client_ys = [], []
         for i in range(self.n_clients):
-            X_c, y_c = generate_physics_dataset(
-                n_samples=n_per_client,
-                signal_fraction=self.client_signal_fractions[i],
-                random_seed=self.random_seed + i,
-            )
+            X_c, y_c = get_subset(n_per_client, self.client_signal_fractions[i])
             client_Xs.append(X_c)
             client_ys.append(y_c)
 

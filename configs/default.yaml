@@ -2,7 +2,7 @@
 
 # --- Data ---
 data:
-  n_samples: 150000          # Total synthetic events generated
+  n_samples: 150000          # Total real events sampled from UCI HIGGS
   n_features: 28             # Physics observable features (matches UCI HIGGS schema)
   n_clients: 3               # Simulated detector facilities
   test_split: 0.2            # Fraction held out for global evaluation
@@ -19,7 +19,7 @@ data:
 # --- Model ---
 model:
   input_dim: 28
-  hidden_dims: [256, 128, 64, 32]
+  hidden_dims: [512, 256, 128, 64]
   dropout: 0.3
   use_batch_norm: true
 
@@ -34,7 +34,7 @@ federated:
 
 # --- Local Training (per client per round) ---
 training:
-  local_epochs: 5
+  local_epochs: 10
   learning_rate: 1.0e-3
   weight_decay: 1.0e-4
   lr_scheduler: cosine       # cosine | step | none
